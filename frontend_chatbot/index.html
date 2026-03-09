@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SmartLED Chatbot</title>
+
+<style>
+
+body{
+font-family:Arial, sans-serif;
+background:#f4f4f4;
+}
+
+/* CHAT WINDOW */
+
+#chat-container{
+position:fixed;
+bottom:20px;
+right:20px;
+width:340px;
+height:480px;
+background:white;
+border-radius:12px;
+box-shadow:0 10px 35px rgba(0,0,0,0.25);
+display:flex;
+flex-direction:column;
+overflow:hidden;
+}
+
+/* HEADER */
+
+#chat-header{
+background:#111;
+color:white;
+padding:14px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+#chat-header h3{
+margin:0;
+font-size:16px;
+}
+
+#close-btn{
+cursor:pointer;
+background:none;
+border:none;
+color:white;
+font-size:18px;
+}
+
+/* MESSAGES */
+
+#chat-messages{
+flex:1;
+overflow-y:auto;
+padding:15px;
+background:#f8f8f8;
+}
+
+/* BUBBLES */
+
+.message{
+max-width:75%;
+padding:10px 14px;
+border-radius:12px;
+margin-bottom:10px;
+font-size:14px;
+line-height:1.4;
+}
+
+.user{
+background:#7c3aed;
+color:white;
+margin-left:auto;
+}
+
+.bot{
+background:#e5e5e5;
+color:#222;
+}
+
+/* INPUT */
+
+#chat-input-area{
+display:flex;
+border-top:1px solid #ddd;
+padding:10px;
+background:white;
+}
+
+#chat-input{
+flex:1;
+border:1px solid #ddd;
+border-radius:8px;
+padding:8px;
+outline:none;
+font-size:14px;
+}
+
+#send-btn{
+background:#7c3aed;
+color:white;
+border:none;
+margin-left:8px;
+padding:8px 14px;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* FLOAT BUTTON */
+
+#chat-button{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#7c3aed;
+color:white;
+border:none;
+border-radius:50%;
+width:60px;
+height:60px;
+cursor:pointer;
+box-shadow:0 6px 18px rgba(0,0,0,0.3);
+display:none;
+font-size:24px;
+}
+
+.typing{
+font-style:italic;
+color:#555;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- CHAT WINDOW -->
+
+<div id="chat-container">
+
+<div id="chat-header">
+<h3>Asistente SmartLED</h3>
+<button id="close-btn" onclick="closeChat()">✕</button>
+</div>
+
+<div id="chat-messages"></div>
+
+<div id="chat-input-area">
+
+<input
+id="chat-input"
+placeholder="Escribe tu mensaje..."
+/>
+
+<button id="send-btn">Enviar</button>
+
+</div>
+
+</div>
+
+<!-- FLOAT BUTTON -->
+
+<button id="chat-button" onclick="openChat()">💬</button>
+
+<script>
+
+const messages=document.getElementById("chat-messages");
+const input=document.getElementById("chat-input");
+const sendBtn=document.getElementById("send-btn");
+const chat=document.getElementById("chat-container");
+const button=document.getElementById("chat-button");
+
+function addMessage(text,type){
+
+const div=document.createElement("div");
+
+div.classList.add("message");
+type.split(" ").forEach(c => div.classList.add(c));
+
+div.innerText=text;
+
+messages.appendChild(div);
+
+messages.scrollTop=messages.scrollHeight;
+
+return div;
+
+}
+
+function closeChat(){
+
+chat.style.display="none";
+button.style.display="block";
+
+}
+
+function openChat(){
+
+chat.style.display="flex";
+button.style.display="none";
+
+}
+
+async function sendMessage(){
+
+const text=input.value.trim();
+
+if(!text) return;
+
+addMessage(text,"user");
+
+input.value="";
+
+const typing=addMessage("Escribiendo...","bot typing");
+
+try{
+
+const response=await fetch("http://localhost:3001/chat",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+message:text
+})
+
+});
+
+const data=await response.json();
+
+typing.remove();
+
+addMessage(data.reply,"bot");
+
+}catch(error){
+
+typing.remove();
+
+addMessage("Ocurrió un error. Intenta nuevamente.","bot");
+
+}
+
+}
+
+sendBtn.addEventListener("click",sendMessage);
+
+input.addEventListener("keypress",(e)=>{
+
+if(e.key==="Enter"){
+
+e.preventDefault();
+sendMessage();
+
+}
+
+});
+
+/* MENSAJE INICIAL */
+
+addMessage("¡Hola! Soy el asistente virtual de SmartLED. ¿En qué puedo ayudarte?","bot");
+
+</script>
+
+</body>
+</html>
