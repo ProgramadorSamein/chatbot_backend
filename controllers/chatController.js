@@ -1,31 +1,49 @@
 import { askAI } from "../services/aiService.js";
+import { searchInfo } from "../rag/searchData.js";
+import { searchKnowledge } from "../rag/searchKnowledge.js";
 
-let history = [];
+export async function chat(req,res){
 
-export async function chat(req, res) {
+ try{
 
-  try {
+ const { message } = req.body;
+ const greetings =["hola","buenas","buenos dias","buenas tardes","hello","hi"];
+ // buscar en knowledge
+ const knowledgeAnswer = searchKnowledge(message);
 
-    const { message } = req.body;
+  if(greetings.includes(message.toLowerCase().trim())){
+ return res.json({
+  reply:"¡Hola! ¿En qué puedo ayudarte?"
+ });
+}
 
-    history.push(`Cliente: ${message}`);
+ if(knowledgeAnswer){
+  return res.json({reply:knowledgeAnswer});
+ }
 
-    const response = await askAI(history.join("\n"));
+ // buscar en excel
+ const excelData = searchInfo(message);
 
-    history.push(`Asistente: ${response}`);
+ if(excelData.length === 0){
+  return res.json({
+   reply:"No tengo información sobre eso."
+  });
+ }
 
-    res.json({
-      reply: response
-    });
+ const response = await askAI(message,JSON.stringify(excelData,null,2));
 
-  } catch (error) {
+ res.json({
+  reply:response
+ });
 
-    console.error(error);
+ }catch(error){
 
-    res.status(500).json({
-      error: "Error procesando el mensaje"
-    });
+ console.error(error);
 
-  }
+ res.status(500).json({
+ error:"Error procesando el mensaje"
+ });
+
+ }
 
 }

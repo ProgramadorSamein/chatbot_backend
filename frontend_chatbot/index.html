@@ -219,7 +219,7 @@ const typing=addMessage("Escribiendo...","bot typing");
 
 try{
 
-const response=await fetch("http://localhost:3001/chat",{
+const response = await fetch("http://localhost:3001/chat",{
 
 method:"POST",
 
@@ -233,7 +233,7 @@ message:text
 
 });
 
-const data=await response.json();
+const data = await response.json();
 
 typing.remove();
 
@@ -264,7 +264,7 @@ sendMessage();
 
 /* MENSAJE INICIAL */
 
-addMessage("¡Hola! Soy el asistente virtual de SmartLED. ¿En qué puedo ayudarte?","bot");
+addMessage("¡Hola! Soy Laura, tú asistente virtual de SmartLED. ¿En qué puedo ayudarte?","bot");
 
 </script>
 
