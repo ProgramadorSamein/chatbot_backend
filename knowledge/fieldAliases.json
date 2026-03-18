@@ -1,0 +1,7 @@
+{
+  "resolucion": ["resolucion", "pixeles", "pixelaje"],
+  "brillo": ["brillo", "nits", "luminosidad"],
+  "peso_pantalla": ["peso", "cuanto pesa"],
+  "tamano_fisico": ["tamano", "medidas", "dimension", "size"],
+  "pitch": ["pitch", "separacion de pixel"]
+}

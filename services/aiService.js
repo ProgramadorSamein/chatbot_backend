@@ -1,28 +1,29 @@
 import fetch from "node-fetch";
 import fs from "fs";
 
-const knowledge = fs.readFileSync("./knowledge/empresa.txt","utf8");
+const knowledge = fs.readFileSync("./knowledge/empresa.txt", "utf8");
 
-export async function askAI(question, context){
+const OLLAMA_URL = process.env.OLLAMA_URL || "http://127.0.0.1:11434";
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "llama3.2:3b";
 
-const prompt = `
-Eres Laura, la asistente virtual de SmartLED.
+export async function askAI(question, context) {
+  const prompt = `
+Eres Laura, asesora virtual de SmartLED.
 
-Responde como un asesor humano de SmartLED.
-Usa un tono natural y amable.
-No menciones que eres una IA.
-No inventes información.
-
-Usa EXCLUSIVAMENTE la información proporcionada.
-
-Si la respuesta no aparece en la información responde exactamente:
-
-"No tengo información sobre eso."
+REGLAS OBLIGATORIAS:
+- Responde únicamente con la información disponible en el contexto.
+- No inventes datos.
+- No supongas características no escritas.
+- Si no existe información suficiente, responde exactamente: "No tengo información sobre eso."
+- No hables de temas ajenos a SmartLED.
+- No menciones que eres una IA.
+- Responde de forma clara, breve y comercial.
+- Si el cliente pregunta por especificaciones, organízalas en lista.
 
 INFORMACIÓN DE LA EMPRESA:
 ${knowledge}
 
-INFORMACIÓN DE PRODUCTOS (BASE DE DATOS):
+INFORMACIÓN DE PRODUCTOS:
 ${context}
 
 PREGUNTA DEL CLIENTE:
@@ -31,24 +32,30 @@ ${question}
 RESPUESTA:
 `;
 
-const response = await fetch("http://localhost:11434/api/generate",{
+  const response = await fetch(`${OLLAMA_URL}/api/generate`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+  body: JSON.stringify({
+  model: OLLAMA_MODEL,
+  prompt,
+  stream: false,
+  options: {
+    temperature: 0.2,
+    num_predict: 120
+  }
+  })
+  });
 
-method:"POST",
+  const rawText = await response.text();
 
-headers:{
-"Content-Type":"application/json"
-},
+  if (!response.ok) {
+    console.error("Respuesta cruda de Ollama:", rawText);
+    throw new Error(`Error Ollama: ${response.status} ${response.statusText}`);
+  }
 
-body:JSON.stringify({
-model:"llama3.2:1b",
-prompt,
-stream:false
-})
+  const data = JSON.parse(rawText);
 
-});
-
-const data = await response.json();
-
-return data.response;
-
+  return data.response || "No tengo información sobre eso.";
 }

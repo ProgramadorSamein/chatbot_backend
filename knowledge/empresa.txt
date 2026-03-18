@@ -15,3 +15,14 @@ Servicios:
 - Soporte técnico
 
 La empresa no vende productos de iluminación doméstica ni dispositivos inteligentes para el hogar.
+
+Si el usuario pregunta por características de un modelo,
+responde listando las especificaciones del producto
+de forma clara y ordenada.
+
+Ejemplo:
+
+Modelo: LW-116
+Brillo: >600 nits
+Resolución: 1376 px x 774 px
+Peso: 62.7 Kg

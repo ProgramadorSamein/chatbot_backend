@@ -89,6 +89,8 @@ display:flex;
 border-top:1px solid #ddd;
 padding:10px;
 background:white;
+height: 50px;
+
 }
 
 #chat-input{
@@ -98,6 +100,10 @@ border-radius:8px;
 padding:8px;
 outline:none;
 font-size:14px;
+resize: none;
+overflow-wrap: break-word;
+word-wrap: break-word;
+white-space: pre-wrap;
 }
 
 #send-btn{
@@ -151,10 +157,11 @@ color:#555;
 
 <div id="chat-input-area">
 
-<input
+<textarea
 id="chat-input"
 placeholder="Escribe tu mensaje..."
-/>
+rows="1"
+></textarea>
 
 <button id="send-btn">Enviar</button>
 
@@ -173,6 +180,8 @@ const input=document.getElementById("chat-input");
 const sendBtn=document.getElementById("send-btn");
 const chat=document.getElementById("chat-container");
 const button=document.getElementById("chat-button");
+
+let isLoading = false;
 
 function addMessage(text,type){
 
@@ -205,48 +214,43 @@ button.style.display="none";
 
 }
 
-async function sendMessage(){
+async function sendMessage() {
+  if (isLoading) return;
 
-const text=input.value.trim();
+  const text = input.value.trim();
+  if (!text) return;
 
-if(!text) return;
+  isLoading = true;
+  sendBtn.disabled = true;
+  input.disabled = true;
 
-addMessage(text,"user");
+  addMessage(text, "user");
+  input.value = "";
 
-input.value="";
+  const typing = addMessage("Escribiendo...", "bot typing");
 
-const typing=addMessage("Escribiendo...","bot typing");
+  try {
+    const response = await fetch("http://localhost:3001/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: text })
+    });
 
-try{
-
-const response = await fetch("http://localhost:3001/chat",{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify({
-message:text
-})
-
-});
-
-const data = await response.json();
-
-typing.remove();
-
-addMessage(data.reply,"bot");
-
-}catch(error){
-
-typing.remove();
-
-addMessage("Ocurrió un error. Intenta nuevamente.","bot");
-
-}
-
+    const data = await response.json();
+    typing.remove();
+    addMessage(data.reply || "No se pudo obtener una respuesta.", "bot");
+  } catch (error) {
+    typing.remove();
+    addMessage("Ocurrió un error. Intenta nuevamente.", "bot");
+    console.error(error);
+  } finally {
+    isLoading = false;
+    sendBtn.disabled = false;
+    input.disabled = false;
+    input.focus();
+  }
 }
 
 sendBtn.addEventListener("click",sendMessage);
